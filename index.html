@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brain Out - By Giwang♥️</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6e8efb, #a777e3);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .game-container {
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 500px;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .game-title {
+            color: #ff6b6b;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 0 #ffe066;
+            animation: bounce 2s infinite;
+        }
+        
+        .game-subtitle {
+            color: #339af0;
+            margin-bottom: 30px;
+            font-size: 1.2rem;
+        }
+        
+        .level-indicator {
+            background-color: #ffe066;
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            font-weight: bold;
+            color: #ff6b6b;
+        }
+        
+        .score-container {
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+            color: #ff6b6b;
+            font-weight: bold;
+        }
+        
+        .question-container {
+            background-color: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.1);
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+        
+        .options-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .option-btn {
+            background: linear-gradient(to bottom, #4dabf7, #339af0);
+            border: none;
+            border-radius: 10px;
+            padding: 15px;
+            color: white;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .option-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .option-btn.correct {
+            background: linear-gradient(to bottom, #51cf66, #40c057);
+            animation: pulse 0.5s;
+        }
+        
+        .option-btn.incorrect {
+            background: linear-gradient(to bottom, #ff6b6b, #fa5252);
+            animation: shake 0.5s;
+        }
+        
+        .hint-btn {
+            background: linear-gradient(to bottom, #ffa94d, #ff922b);
+            border: none;
+            border-radius: 10px;
+            padding: 10px 20px;
+            color: white;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+        }
+        
+        .hint-btn:hover {
+            transform: scale(1.05);
+        }
+        
+        .win-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background: linear-gradient(135deg, #ff6b6b, #ff922b);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            max-width: 90%;
+            width: 400px;
+            animation: popIn 0.5s;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+        }
+        
+        .modal-title {
+            color: white;
+            font-size: 2rem;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.2);
+        }
+        
+        .modal-message {
+            color: white;
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+        }
+        
+        .modal-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .modal-btn {
+            padding: 10px 25px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .continue-btn {
+            background: linear-gradient(to bottom, #51cf66, #40c057);
+            color: white;
+        }
+        
+        .continue-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .creator {
+            margin-top: 20px;
+            color: #868e96;
+            font-style: italic;
+        }
+        
+        .hearts {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        .heart {
+            position: absolute;
+            font-size: 20px;
+            color: #ff6b6b;
+            opacity: 0;
+            animation: fall 5s linear infinite;
+        }
+        
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background-color: #ff6b6b;
+            opacity: 0;
+            z-index: 2;
+            animation: confettiFall 5s linear;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        @keyframes fall {
+            0% { 
+                transform: translateY(-50px) rotate(0deg); 
+                opacity: 0;
+            }
+            10% { 
+                opacity: 1;
+            }
+            90% { 
+                opacity: 1;
+            }
+            100% { 
+                transform: translateY(500px) rotate(360deg); 
+                opacity: 0;
+            }
+        }
+        
+        @keyframes confettiFall {
+            0% { 
+                transform: translateY(-100px) rotate(0deg); 
+                opacity: 1;
+            }
+            100% { 
+                transform: translateY(1000px) rotate(720deg); 
+                opacity: 0;
+            }
+        }
+        
+        @media (max-width: 500px) {
+            .options-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .game-title {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1 class="game-title">BRAIN OUT</h1>
+        <p class="game-subtitle">Asah otakmu dengan teka-teki seru!</p>
+        
+        <div class="level-indicator">Level 1</div>
+        <div class="score-container">Skor: <span id="score">0</span>/10</div>
+        
+        <div class="question-container">
+            <p id="question">Jika 1=5, 2=15, 3=215, 4=3215, maka 5=?</p>
+        </div>
+        
+        <div class="options-container">
+            <button class="option-btn" onclick="checkAnswer(0)">43215</button>
+            <button class="option-btn" onclick="checkAnswer(1)">5</button>
+            <button class="option-btn" onclick="checkAnswer(2)">3215</button>
+            <button class="option-btn" onclick="checkAnswer(3)">53215</button>
+        </div>
+        
+        <button class="hint-btn" onclick="showHint()">Butuh Petunjuk?</button>
+        
+        <p class="creator">Dibuat dengan ❤️ oleh Giwang</p>
+        
+        <div class="hearts" id="hearts"></div>
+    </div>
+    
+    <div class="win-modal" id="winModal">
+        <div class="modal-content">
+            <h2 class="modal-title" id="modalTitle">Selamat! 🎉</h2>
+            <p class="modal-message" id="modalMessage">Kamu berhasil menyelesaikan teka-teki ini!</p>
+            <p class="modal-message">Apakah ingin lanjut dari Giwang😂?</p>
+            <div class="modal-buttons">
+                <button class="modal-btn continue-btn" onclick="nextLevel()">Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data untuk pertanyaan dan jawaban
+        const questions = [
+            {
+                question: "Jika 1=5, 2=15, 3=215, 4=3215, maka 5=?",
+                options: ["43215", "5", "3215", "53215"],
+                correctIndex: 1,
+                hint: "Perhatikan pola pertama: 1=5"
+            },
+            {
+                question: "Apa yang selalu datang tetapi tidak pernah tiba?",
+                options: ["Masa depan", "Hari esok", "Angin", "Cinta"],
+                correctIndex: 1,
+                hint: "Ini adalah sesuatu yang selalu dinantikan"
+            },
+            {
+                question: "Saya berbicara tanpa mulut dan mendengar tanpa telinga. Saya tidak punya tubuh, tapi saya hidup dengan angin. Apakah saya?",
+                options: ["Echo", "Bayangan", "Angin", "Pikiran"],
+                correctIndex: 0,
+                hint: "Suara yang memantul"
+            },
+            {
+                question: "Apa yang punya kota, tetapi tidak punya rumah; punya hutan, tetapi tidak punya pohon; punya sungai, tetapi tidak punya air?",
+                options: ["Lautan", "Peta", "Mimpi", "Gurun"],
+                correctIndex: 1,
+                hint: "Kamu bisa melihatnya di dinding"
+            },
+            {
+                question: "Apa yang menjadi lebih basah saat dikeringkan?",
+                options: ["Handuk", "Pakaian", "Tubuh", "Lantai"],
+                correctIndex: 0,
+                hint: "Digunakan setelah mandi"
+            },
+            {
+                question: "Apa yang punya kaki tetapi tidak bisa berjalan?",
+                options: ["Kursi", "Meja", "Gunung", "Sungai"],
+                correctIndex: 2,
+                hint: "Memiliki banyak puncak"
+            },
+            {
+                question: "Apa yang bisa dibelah tetapi tidak pernah disatukan kembali?",
+                options: ["Kayu", "Kertas", "Atom", "Waktu"],
+                correctIndex: 3,
+                hint: "Selalu bergerak maju"
+            },
+            {
+                question: "Apa yang penuh dengan lubang tetapi masih menampung air?",
+                options: ["Spons", "Jaring", "Awan", "Tanah"],
+                correctIndex: 0,
+                hint: "Digunakan untuk mencuci"
+            },
+            {
+                question: "Apa yang memiliki wajah dan dua tangan tetapi tidak memiliki lengan atau kaki?",
+                options: ["Manusia", "Robot", "Jam", "Topeng"],
+                correctIndex: 2,
+                hint: "Menunjukkan waktu"
+            },
+            {
+                question: "Apa yang harus dipenuhi sebelum digunakan?",
+                options: ["Janji", "Perut", "Formulir", "Botol"],
+                correctIndex: 2,
+                hint: "Berkaitan dengan administrasi"
+            }
+        ];
+        
+        let currentLevel = 0;
+        let score = 0;
+        const heartsContainer = document.getElementById('hearts');
+        const winModal = document.getElementById('winModal');
+        const scoreElement = document.getElementById('score');
+        
+        // Fungsi untuk membuat efek hati jatuh
+        function createHearts() {
+            setInterval(() => {
+                const heart = document.createElement('div');
+                heart.classList.add('heart');
+                heart.innerHTML = '❤️';
+                heart.style.left = Math.random() * 100 + '%';
+                heart.style.animationDuration = (Math.random() * 3 + 3) + 's';
+                heartsContainer.appendChild(heart);
+                
+                // Hapus elemen setelah animasi selesai
+                setTimeout(() => {
+                    heart.remove();
+                }, 5000);
+            }, 300);
+        }
+        
+        // Fungsi untuk membuat efek confetti
+        function createConfetti() {
+            for (let i = 0; i < 100; i++) {
+                const confetti = document.createElement('div');
+                confetti.classList.add('confetti');
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.backgroundColor = `hsl(${Math.random() * 360}, 100%, 50%)`;
+                confetti.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                confetti.style.animationDelay = (Math.random() * 2) + 's';
+                document.body.appendChild(confetti);
+                
+                // Hapus elemen setelah animasi selesai
+                setTimeout(() => {
+                    confetti.remove();
+                }, 7000);
+            }
+        }
+        
+        // Fungsi untuk memeriksa jawaban
+        function checkAnswer(selectedIndex) {
+            const buttons = document.querySelectorAll('.option-btn');
+            const correctIndex = questions[currentLevel].correctIndex;
+            
+            if (selectedIndex === correctIndex) {
+                // Jawaban benar
+                buttons[selectedIndex].classList.add('correct');
+                score++;
+                scoreElement.textContent = score;
+                
+                setTimeout(() => {
+                    if (currentLevel < questions.length - 1) {
+                        nextLevel();
+                    } else {
+                        // Game selesai
+                        document.getElementById('modalTitle').textContent = "Selamat! 🎉";
+                        document.getElementById('modalMessage').textContent = `Kamu telah menyelesaikan semua level dengan skor ${score}/10!`;
+                        winModal.style.display = 'flex';
+                        createConfetti();
+                    }
+                }, 1000);
+            } else {
+                // Jawaban salah
+                buttons[selectedIndex].classList.add('incorrect');
+                buttons[correctIndex].classList.add('correct');
+                
+                setTimeout(() => {
+                    if (currentLevel < questions.length - 1) {
+                        nextLevel();
+                    } else {
+                        // Game selesai
+                        document.getElementById('modalTitle').textContent = "Permainan Selesai!";
+                        document.getElementById('modalMessage').textContent = `Skor akhir kamu: ${score}/10!`;
+                        winModal.style.display = 'flex';
+                    }
+                }, 2000);
+            }
+        }
+        
+        // Fungsi untuk menampilkan petunjuk
+        function showHint() {
+            alert(`Petunjuk: ${questions[currentLevel].hint}`);
+        }
+        
+        // Fungsi untuk melanjutkan ke level berikutnya
+        function nextLevel() {
+            // Hapus kelas correct/incorrect dari tombol
+            const buttons = document.querySelectorAll('.option-btn');
+            buttons.forEach(btn => {
+                btn.classList.remove('correct');
+                btn.classList.remove('incorrect');
+            });
+            
+            currentLevel++;
+            
+            if (currentLevel >= questions.length) {
+                currentLevel = 0; // Kembali ke level pertama jika sudah selesai
+                score = 0;
+                scoreElement.textContent = score;
+            }
+            
+            // Perbarui tampilan dengan pertanyaan baru
+            document.getElementById('question').textContent = questions[currentLevel].question;
+            document.querySelector('.level-indicator').textContent = `Level ${currentLevel + 1}`;
+            
+            questions[currentLevel].options.forEach((option, index) => {
+                buttons[index].textContent = option;
+            });
+        }
+        
+        // Jalankan efek hati ketika halaman dimuat
+        window.onload = function() {
+            createHearts();
+        };
+    </script>
+</body>
+</html>
